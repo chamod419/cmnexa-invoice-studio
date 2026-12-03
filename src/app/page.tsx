@@ -1,69 +1,179 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import { Suspense } from "react";
+import { AuthButton } from "@/components/auth-button";
+import { AuthForm, type AuthMode } from "@/components/auth-form";
+import { categoryGroups, defaultCategoryId } from "@/lib/business-categories";
+import { currencies } from "@/lib/quotation";
+import { getStudioUser, isGoogleEnabled } from "@/lib/server-auth";
+import { createWorkspace, findWorkspaceForUser } from "@/lib/workspaces";
+import QuotationEditor from "./quotation-editor";
 
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+type Query = Promise<{
+  auth?: string;
+  token?: string;
+  verified?: string;
+  reset?: string;
+  error?: string;
+  setupError?: string;
+}>;
+
+const titles: Record<AuthMode, string> = {
+  "sign-in": "Sign in to your workspace",
+  "sign-up": "Create your account",
+  "forgot-password": "Forgot your password?",
+  "reset-password": "Set a new password",
+};
+
+function readAuthMode(mode?: string): AuthMode {
+  if (mode === "sign-up" || mode === "forgot-password" || mode === "reset-password") {
+    return mode;
+  }
+
+  return "sign-in";
+}
+
+async function AccountGate({ searchParams }: { searchParams: Query }) {
+  const [user, query] = await Promise.all([getStudioUser(), searchParams]);
+  const mode = readAuthMode(query.auth);
+
+  if (!user || mode === "reset-password") {
+    const showGoogle =
+      isGoogleEnabled() && (mode === "sign-in" || mode === "sign-up");
+
+    return (
+      <main className="account-page">
+        <section className="account-card">
+          <p className="brand-name">CMNexa Invoice Studio</p>
+          <h1>{titles[mode]}</h1>
+
+          {query.error && mode !== "reset-password" && (
+            <p className="error" role="alert">
+              This link or sign-in attempt could not be completed. Please try again.
+            </p>
+          )}
+
+          {query.verified === "1" && !query.error && (
+            <p className="account-notice" role="status">
+              Email verified. You can sign in now.
+            </p>
+          )}
+
+          {query.reset === "1" && (
+            <p className="account-notice" role="status">
+              Password updated. Sign in with your new password.
+            </p>
+          )}
+
+          <AuthForm
+            key={mode}
+            mode={mode}
+            resetToken={
+              typeof query.token === "string" && !query.error ? query.token : undefined
+            }
+          />
+
+          {showGoogle && (
+            <>
+              <p className="account-divider">or</p>
+              <AuthButton mode="sign-in" />
+            </>
+          )}
+
+          <nav className="account-links" aria-label="Account options">
+            {mode === "sign-in" ? (
+              <>
+                <Link href="/?auth=sign-up">Create an account</Link>
+                <Link href="/?auth=forgot-password">Forgot password?</Link>
+              </>
+            ) : (
+              <Link href="/">Back to sign in</Link>
+            )}
+          </nav>
+        </section>
       </main>
-    </div>
+    );
+  }
+
+  const workspace = await findWorkspaceForUser(user.id);
+
+  if (!workspace) {
+    return (
+      <main className="account-page">
+        <section className="account-card">
+          <p className="brand-name">CMNexa Invoice Studio</p>
+          <h1>Set up your business</h1>
+          <p>Signed in as {user.email}</p>
+
+          {query.setupError && (
+            <p className="error" role="alert">
+              Enter a valid business name, category, and currency.
+            </p>
+          )}
+
+          <form className="account-form" action={createWorkspace}>
+            <label className="field">
+              <span>Business name</span>
+              <input
+                name="name"
+                autoComplete="organization"
+                minLength={2}
+                maxLength={120}
+                required
+              />
+            </label>
+
+            <div className="field">
+              <label htmlFor="workspace-category">Business type</label>
+              <select
+                id="workspace-category"
+                name="categoryId"
+                defaultValue={defaultCategoryId}
+              >
+                {categoryGroups.map((group) => (
+                  <optgroup key={group.name} label={group.name}>
+                    {group.categories.map((category) => (
+                      <option key={category.id} value={category.id}>
+                        {category.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
+
+            <label className="field">
+              <span>Default currency</span>
+              <select name="currency" defaultValue="LKR">
+                {currencies.map((currency) => (
+                  <option key={currency}>{currency}</option>
+                ))}
+              </select>
+            </label>
+
+            <button className="button primary" type="submit">
+              Create workspace
+            </button>
+          </form>
+
+          <AuthButton mode="sign-out" />
+        </section>
+      </main>
+    );
+  }
+
+  return <QuotationEditor key={user.id} workspace={workspace} />;
+}
+
+export default function Home({ searchParams }: { searchParams: Query }) {
+  return (
+    <Suspense
+      fallback={
+        <main className="account-page">
+          <p>Loading workspace…</p>
+        </main>
+      }
+    >
+      <AccountGate searchParams={searchParams} />
+    </Suspense>
   );
 }

@@ -1,0 +1,125 @@
+import "server-only";
+
+import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { betterAuth } from "better-auth";
+import { MongoClient } from "mongodb";
+import { headers } from "next/headers";
+import { after } from "next/server";
+import { sendAuthEmail } from "./auth-email";
+
+function requireEnv(name: string) {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`Set ${name} in .env.local.`);
+  return value;
+}
+
+const mongoGlobal = globalThis as typeof globalThis & {
+  cmnexaMongoClient?: MongoClient;
+};
+
+function getMongoClient() {
+  mongoGlobal.cmnexaMongoClient ??= new MongoClient(requireEnv("MONGODB_URI"), {
+    serverSelectionTimeoutMS: 5000,
+    maxPoolSize: 10,
+  });
+
+  return mongoGlobal.cmnexaMongoClient;
+}
+
+export function getDatabase() {
+  return getMongoClient().db("cmnexa_invoice_studio");
+}
+
+function googleConfig() {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+
+  if (!clientId || !clientSecret) return null;
+
+  return {
+    clientId,
+    clientSecret,
+    prompt: "select_account" as const,
+    requireEmailVerification: true,
+  };
+}
+
+export function isGoogleEnabled() {
+  return googleConfig() !== null;
+}
+
+function createAuth() {
+  const secret = requireEnv("BETTER_AUTH_SECRET");
+
+  if (secret.length < 32) {
+    throw new Error("BETTER_AUTH_SECRET must contain at least 32 characters.");
+  }
+
+  const google = googleConfig();
+
+  return betterAuth({
+    appName: "CMNexa Invoice Studio",
+    baseURL: requireEnv("BETTER_AUTH_URL"),
+    secret,
+    database: mongodbAdapter(getDatabase(), { client: getMongoClient() }),
+    user: { modelName: "auth_users" },
+    session: { modelName: "auth_sessions" },
+    verification: { modelName: "auth_verifications" },
+    account: {
+      modelName: "auth_accounts",
+      encryptOAuthTokens: true,
+      accountLinking: {
+        enabled: true,
+        requireLocalEmailVerified: true,
+      },
+    },
+    socialProviders: google ? { google } : {},
+    emailAndPassword: {
+      enabled: true,
+      autoSignIn: false,
+      requireEmailVerification: true,
+      minPasswordLength: 12,
+      maxPasswordLength: 128,
+      resetPasswordTokenExpiresIn: 1800,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: ({ user, url }) =>
+        sendAuthEmail("reset", user.email, url),
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      sendOnSignIn: false,
+      autoSignInAfterVerification: false,
+      expiresIn: 3600,
+      sendVerificationEmail: ({ user, url }) =>
+        sendAuthEmail("verify", user.email, url),
+    },
+    rateLimit: {
+      enabled: true,
+      storage: "database",
+      modelName: "auth_rate_limits",
+      customRules: {
+        "/sign-in/email": { window: 60, max: 10 },
+        "/sign-up/email": { window: 600, max: 5 },
+        "/send-verification-email": { window: 300, max: 3 },
+        "/request-password-reset": { window: 300, max: 3 },
+      },
+    },
+    advanced: {
+      backgroundTasks: { handler: (task) => after(task) },
+    },
+  });
+}
+
+let auth: ReturnType<typeof createAuth> | undefined;
+
+export function getAuth() {
+  auth ??= createAuth();
+  return auth;
+}
+
+export async function getStudioUser() {
+  const requestHeaders = await headers();
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
+
+  return session?.user.emailVerified ? session.user : null;
+}

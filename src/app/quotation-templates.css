@@ -1,0 +1,585 @@
+/* =====================================================================
+   Quotation designs: 12 layouts x 6 colour themes
+   Drop-in for QuotationDocument: <article class="document styled-quote layout-X theme-Y">
+   Replace the old quotation-templates.css with this file.
+   Base rules use :where() (zero specificity) so every layout overrides cleanly.
+   ===================================================================== */
+
+/* ---------- Themes: colours only ---------- */
+.styled-quote.theme-navy     { --accent:#14284b; --accent-2:#3b74d4; --soft:#eef2f9; --tint:#d9e3f4; }
+.styled-quote.theme-forest   { --accent:#17402f; --accent-2:#3f9a72; --soft:#eef6f1; --tint:#d5e9de; }
+.styled-quote.theme-ocean    { --accent:#0b5c73; --accent-2:#16a3bb; --soft:#e8f5f8; --tint:#cde8ee; }
+.styled-quote.theme-clay     { --accent:#7c2d12; --accent-2:#e08a4f; --soft:#fbf0e9; --tint:#f3d8c7; }
+.styled-quote.theme-plum     { --accent:#4a1d5c; --accent-2:#a458c4; --soft:#f5edf8; --tint:#e5d2ee; }
+.styled-quote.theme-graphite { --accent:#1b1d22; --accent-2:#b8913a; --soft:#f4f2ee; --tint:#e6e0d3; }
+
+/* ---------- Base ---------- */
+:where(.styled-quote) {
+  --ink:#171a21; --muted:#667085; --line:#e3e6ec; --paper:#fff; --pad:16mm;
+  --sans:var(--qf-sans, "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif);
+  --serif:var(--qf-serif, "Playfair Display", "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif);
+  --mono:var(--qf-mono, "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace);
+  --body:var(--sans);
+
+  position:relative; isolation:isolate; box-sizing:border-box;
+  width:100%; max-width:210mm; min-height:297mm; margin:0 auto; padding:var(--pad);
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:9.5pt; line-height:1.5;
+  font-variant-numeric:tabular-nums;
+  overflow:hidden; border-radius:1.5mm;
+  box-shadow:0 1px 2px rgb(16 24 40 / .06), 0 12px 32px rgb(16 24 40 / .08);
+}
+:where(.styled-quote, .styled-quote *) { box-sizing:border-box; }
+
+/* header grid */
+:where(.styled-quote) .quote-top { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8mm; margin-bottom:10mm; }
+
+/* parties */
+:where(.styled-quote) .quote-party span { display:block; margin-bottom:1.2mm; font-size:8pt; font-weight:600; color:var(--muted); }
+:where(.styled-quote) .quote-party strong { display:block; font-size:11.5pt; font-weight:650; line-height:1.3; }
+:where(.styled-quote) .quote-party p { margin:.4mm 0 0; font-size:9pt; color:var(--muted); }
+:where(.styled-quote) .preserve-lines { white-space:pre-line; }
+
+/* logo */
+:where(.styled-quote) .document-logo { display:block; width:auto; height:auto; max-width:48mm; max-height:17mm; margin:0 0 4mm; object-fit:contain; }
+
+/* title */
+:where(.styled-quote) .quote-title span { display:inline-block; padding:.5mm 2.2mm; border:.25mm solid currentColor; border-radius:99px; font-size:8pt; font-weight:600; color:var(--accent); }
+:where(.styled-quote) .quote-title h3 { margin:2mm 0 0; font-size:24pt; line-height:1.05; font-weight:700; letter-spacing:-.02em; }
+:where(.styled-quote) .quote-title p { margin:2mm 0 0; color:var(--muted); font-size:10.5pt; }
+
+/* meta */
+:where(.styled-quote) .quote-meta { margin:0; display:grid; gap:2.5mm 6mm; grid-template-columns:1fr 1fr; align-content:start; }
+:where(.styled-quote) .quote-meta dt { font-size:8pt; font-weight:600; color:var(--muted); }
+:where(.styled-quote) .quote-meta dd { margin:0; font-weight:600; }
+
+/* free-text sections */
+:where(.styled-quote) .quote-copy { margin-top:7mm; break-inside:avoid; }
+:where(.styled-quote) .quote-copy h4 { margin:0 0 1.5mm; font-size:9.5pt; font-weight:700; color:var(--accent); }
+:where(.styled-quote) .quote-copy p { margin:0; white-space:pre-line; color:#3b4150; }
+
+/* items table */
+:where(.styled-quote) .document-items { width:100%; margin-top:9mm; border-collapse:collapse; }
+:where(.styled-quote) .document-items thead { display:table-header-group; }
+:where(.styled-quote) .document-items tr { break-inside:avoid; }
+:where(.styled-quote) .document-items th { padding:2.6mm 3mm; text-align:left; font-size:8.5pt; font-weight:600; color:var(--muted); border-bottom:.3mm solid var(--ink); }
+:where(.styled-quote) .document-items td { padding:3mm; vertical-align:top; border-bottom:.2mm solid var(--line); }
+:where(.styled-quote) .document-items th:first-child,
+:where(.styled-quote) .document-items td:first-child { padding-left:0; }
+:where(.styled-quote) .document-items th:last-child,
+:where(.styled-quote) .document-items td:last-child { padding-right:0; }
+:where(.styled-quote) .document-items th:nth-child(n+2),
+:where(.styled-quote) .document-items td:nth-child(n+2) { text-align:right; white-space:nowrap; }
+:where(.styled-quote) .document-items th:nth-child(2) { width:16mm; }
+:where(.styled-quote) .document-items th:nth-child(3) { width:30mm; }
+:where(.styled-quote) .document-items th:nth-child(4) { width:34mm; }
+:where(.styled-quote) .document-items td:last-child { font-weight:600; }
+:where(.styled-quote) .quote-unit { display:block; margin-top:.4mm; font-size:8pt; color:var(--muted); }
+
+/* totals */
+:where(.styled-quote) .totals { width:min(100%,80mm); margin:6mm 0 0 auto; padding:0; break-inside:avoid; }
+:where(.styled-quote) .totals div { display:flex; justify-content:space-between; gap:6mm; padding:1.6mm 0; }
+:where(.styled-quote) .totals dt { color:var(--muted); }
+:where(.styled-quote) .totals dd { margin:0; font-weight:600; }
+:where(.styled-quote) .totals .grand-total { margin-top:1.5mm; padding:3mm 0; font-size:12pt; align-items:baseline; }
+:where(.styled-quote) .totals .grand-total dt { color:var(--ink); font-weight:700; }
+:where(.styled-quote) .totals .grand-total dd { font-size:13.5pt; font-weight:700; }
+
+/* signature lines */
+:where(.styled-quote) .quote-acceptance { margin-top:22mm; display:grid; grid-template-columns:1.4fr 1.4fr .8fr; gap:10mm; break-inside:avoid; }
+:where(.styled-quote) .quote-acceptance div { padding-top:1.5mm; border-top:.3mm solid var(--ink); font-size:8.5pt; color:var(--muted); }
+
+
+/* =====================================================================
+   1. EXECUTIVE: solid colour header band, zebra table, boxed total
+   ===================================================================== */
+.layout-executive .quote-top {
+  margin:calc(var(--pad) * -1) calc(var(--pad) * -1) 10mm; padding:var(--pad) var(--pad) 9mm; gap:8mm 10mm;
+  background:linear-gradient(var(--accent-2), var(--accent-2)) bottom / 100% 1.4mm no-repeat, var(--accent);
+  color:#fff;
+}
+.layout-executive .document-logo { padding:1.5mm; background:#fff; border-radius:1mm; }
+.layout-executive .quote-party span { color:rgb(255 255 255 / .62); }
+.layout-executive .quote-party p { color:rgb(255 255 255 / .82); }
+.layout-executive .quote-title { text-align:right; }
+.layout-executive .quote-title span { color:#fff; border-color:rgb(255 255 255 / .55); }
+.layout-executive .quote-title h3 { font-size:30pt; }
+.layout-executive .quote-title p { color:rgb(255 255 255 / .78); }
+.layout-executive .quote-client,
+.layout-executive .quote-meta { padding-top:6mm; border-top:.2mm solid rgb(255 255 255 / .28); }
+.layout-executive .quote-meta dt { color:rgb(255 255 255 / .62); }
+.layout-executive .document-items th { background:var(--soft); color:var(--accent); border-bottom:0; }
+.layout-executive .document-items th:first-child, .layout-executive .document-items td:first-child { padding-left:3mm; }
+.layout-executive .document-items th:last-child, .layout-executive .document-items td:last-child { padding-right:3mm; }
+.layout-executive .document-items tbody tr:nth-child(even) { background:#fafbfc; }
+.layout-executive .totals .grand-total { padding:3.5mm 4mm; background:var(--accent); color:#fff; }
+.layout-executive .totals .grand-total dt { color:#fff; }
+
+
+/* =====================================================================
+   2. SWISS: oversized light title, strict 4-column grid, heavy top rule
+   ===================================================================== */
+.layout-swiss .quote-top { grid-template-columns:repeat(4,minmax(0,1fr)); gap:7mm 5mm; padding-top:5mm; border-top:1.4mm solid var(--ink); }
+.layout-swiss .quote-title { grid-area:1 / 1 / 2 / -1; margin-bottom:6mm; }
+.layout-swiss .quote-title span { padding:0; border:0; border-radius:0; font-weight:700; }
+.layout-swiss .quote-title h3 { margin-top:3mm; font-size:48pt; line-height:.92; font-weight:300; letter-spacing:-.045em; }
+.layout-swiss .quote-title p { max-width:120mm; margin-top:4mm; font-size:12pt; }
+.layout-swiss .quote-brand  { grid-area:2 / 1 / 3 / 3; }
+.layout-swiss .quote-client { grid-area:2 / 3 / 3 / 5; }
+.layout-swiss .quote-meta   { grid-area:3 / 1 / 4 / -1; grid-template-columns:repeat(4,minmax(0,1fr)); padding-top:4mm; border-top:.25mm solid var(--line); }
+.layout-swiss .document-items th { color:var(--ink); border-bottom-width:.5mm; }
+.layout-swiss .totals .grand-total { border-top:.5mm solid var(--ink); }
+.layout-swiss .totals .grand-total dd { font-size:20pt; font-weight:300; letter-spacing:-.02em; }
+
+
+/* =====================================================================
+   3. EDITORIAL: serif, centred masthead between double rules
+   ===================================================================== */
+.layout-editorial { --body:var(--serif); --pad:18mm; font-size:10pt; line-height:1.6; }
+.layout-editorial .quote-top { gap:7mm 12mm; }
+.layout-editorial .quote-brand { grid-area:1 / 1 / 2 / -1; text-align:center; }
+.layout-editorial .document-logo { margin-inline:auto; }
+.layout-editorial .quote-title { grid-area:2 / 1 / 3 / -1; padding:6mm 0; text-align:center; border-block:.9mm double var(--ink); }
+.layout-editorial .quote-title span { padding:0; border:0; font-style:italic; font-weight:400; font-size:10pt; }
+.layout-editorial .quote-title h3 { font-size:36pt; font-weight:400; font-style:italic; letter-spacing:-.01em; }
+.layout-editorial .quote-title p { font-style:italic; }
+.layout-editorial .quote-client { grid-area:3 / 1 / 4 / 2; }
+.layout-editorial .quote-meta { grid-area:3 / 2 / 4 / 3; grid-template-columns:1fr; gap:1.5mm; }
+.layout-editorial .quote-meta div { display:flex; justify-content:space-between; gap:4mm; border-bottom:.2mm dotted var(--muted); }
+.layout-editorial .quote-meta dt { font-weight:400; font-style:italic; }
+.layout-editorial .quote-party span { font-style:italic; font-weight:400; }
+.layout-editorial .document-items th { color:var(--ink); font-style:italic; font-weight:400; font-size:9.5pt; border-top:.3mm solid var(--ink); }
+.layout-editorial .document-items td { border-bottom:.2mm dotted var(--muted); }
+.layout-editorial .quote-copy h4 { font-size:11pt; font-style:italic; font-weight:400; }
+.layout-editorial .totals .grand-total { border-block:.9mm double var(--ink); }
+.layout-editorial .quote-acceptance div { font-style:italic; }
+
+
+/* =====================================================================
+   4. SIDEBAR: coloured column carries sender, client and quote details
+   ===================================================================== */
+.layout-sidebar {
+  padding-left:calc(70mm + 12mm);
+  background:linear-gradient(90deg, var(--accent) 0 70mm, var(--accent-2) 70mm 71.2mm, var(--paper) 71.2mm);
+}
+.layout-sidebar .quote-top {
+  position:absolute; top:0; left:0; width:70mm; margin:0; padding:var(--pad) 8mm;
+  display:flex; flex-direction:column; gap:9mm; color:#fff;
+}
+.layout-sidebar .quote-party span, .layout-sidebar .quote-meta dt { color:rgb(255 255 255 / .62); }
+.layout-sidebar .quote-party p { color:rgb(255 255 255 / .82); }
+.layout-sidebar .document-logo { padding:1.5mm; background:#fff; border-radius:1mm; }
+.layout-sidebar .quote-title span { color:#fff; border-color:rgb(255 255 255 / .5); }
+.layout-sidebar .quote-title h3 { font-size:25pt; font-weight:800; }
+.layout-sidebar .quote-title p { color:rgb(255 255 255 / .78); }
+.layout-sidebar .quote-meta { grid-template-columns:1fr; gap:3mm; padding-top:6mm; border-top:.2mm solid rgb(255 255 255 / .3); }
+.layout-sidebar .document-items { margin-top:2mm; }
+.layout-sidebar .document-items th { color:var(--accent); border-bottom:.5mm solid var(--accent); }
+.layout-sidebar .totals .grand-total { border-top:.5mm solid var(--accent); color:var(--accent); }
+.layout-sidebar .totals .grand-total dt { color:var(--accent); }
+.layout-sidebar .quote-acceptance { grid-template-columns:1fr 1fr; }
+.layout-sidebar .quote-acceptance div:last-child { display:none; }
+
+
+/* =====================================================================
+   5. COLOUR BLOCK: heavy title slab bleeding off the top-left corner
+   ===================================================================== */
+.layout-colorblock {
+  padding-bottom:calc(var(--pad) + 4mm);
+  background:linear-gradient(var(--accent), var(--accent)) bottom / 100% 5mm no-repeat, var(--paper);
+}
+.layout-colorblock .quote-top { grid-template-columns:78mm minmax(0,1fr); gap:0; }
+.layout-colorblock .quote-title {
+  grid-area:1 / 1 / 3 / 2; min-height:62mm; margin:calc(var(--pad) * -1) 0 0 calc(var(--pad) * -1);
+  padding:var(--pad) 8mm 9mm var(--pad); display:flex; flex-direction:column; justify-content:flex-end;
+  background:var(--accent); color:#fff; border-bottom:2mm solid var(--accent-2);
+}
+.layout-colorblock .quote-title span { align-self:flex-start; color:#fff; border-color:rgb(255 255 255 / .55); }
+.layout-colorblock .quote-title h3 { font-size:30pt; font-weight:800; line-height:1; text-transform:uppercase; }
+.layout-colorblock .quote-title p { color:rgb(255 255 255 / .8); }
+.layout-colorblock .quote-brand  { grid-area:1 / 2 / 2 / 3; padding-left:10mm; }
+.layout-colorblock .quote-meta   { grid-area:2 / 2 / 3 / 3; padding-left:10mm; align-self:end; }
+.layout-colorblock .quote-client { grid-area:3 / 1 / 4 / 3; margin-top:9mm; padding-left:4mm; border-left:1.2mm solid var(--accent-2); }
+.layout-colorblock .document-items th { color:var(--accent); border-bottom:.8mm solid var(--accent); }
+.layout-colorblock .totals .grand-total { padding:3.5mm 4mm; background:var(--accent); color:#fff; }
+.layout-colorblock .totals .grand-total dt { color:#fff; }
+
+
+/* =====================================================================
+   6. LUXE: warm paper, fine double frame, centred letter-spaced title
+   ===================================================================== */
+.layout-luxe { --body:var(--serif); --pad:22mm; background:#fffdf9; font-size:10pt; line-height:1.6; }
+.layout-luxe::before { content:""; position:absolute; inset:7mm; border:.35mm solid var(--accent-2); z-index:-1; pointer-events:none; }
+.layout-luxe::after  { content:""; position:absolute; inset:9mm; border:.15mm solid var(--accent-2); z-index:-1; pointer-events:none; }
+.layout-luxe .quote-top { gap:8mm 12mm; }
+.layout-luxe .quote-brand { grid-area:1 / 1 / 2 / -1; text-align:center; }
+.layout-luxe .document-logo { margin-inline:auto; }
+.layout-luxe .quote-title { grid-area:2 / 1 / 3 / -1; text-align:center; }
+.layout-luxe .quote-title span { padding:0; border:0; font-weight:400; font-style:italic; color:var(--accent-2); }
+.layout-luxe .quote-title h3 { font-size:20pt; font-weight:400; letter-spacing:.38em; text-transform:uppercase; color:var(--accent); }
+.layout-luxe .quote-title h3::after { content:""; display:block; width:22mm; height:.35mm; margin:4mm auto 0; background:var(--accent-2); }
+.layout-luxe .quote-client { grid-area:3 / 1 / 4 / 2; }
+.layout-luxe .quote-meta { grid-area:3 / 2 / 4 / 3; grid-template-columns:1fr; gap:2mm; text-align:right; }
+.layout-luxe .quote-party span, .layout-luxe .quote-meta dt { font-weight:400; font-style:italic; }
+.layout-luxe .document-items th { color:var(--accent); font-weight:600; border-bottom:.3mm solid var(--accent-2); }
+.layout-luxe .document-items td { border-bottom:.15mm solid var(--tint); }
+.layout-luxe .totals .grand-total { border-block:.3mm solid var(--accent-2); color:var(--accent); }
+.layout-luxe .totals .grand-total dt { color:var(--accent); }
+.layout-luxe .quote-acceptance div { border-top-color:var(--accent-2); }
+
+
+/* =====================================================================
+   7. TECH: dark header, monospace data, accent signal line
+   ===================================================================== */
+.layout-tech .quote-top {
+  margin:calc(var(--pad) * -1) calc(var(--pad) * -1) 10mm; padding:var(--pad); gap:7mm 10mm;
+  background:linear-gradient(90deg, var(--accent-2), transparent 65%) top / 100% 1.3mm no-repeat, #0d1117;
+  color:#e6edf3;
+}
+.layout-tech .quote-title { grid-area:1 / 1 / 2 / -1; }
+.layout-tech .quote-title span { padding:0; border:0; border-radius:0; font:600 8.5pt var(--mono); color:var(--accent-2); }
+.layout-tech .quote-title span::before { content:"[ "; }
+.layout-tech .quote-title span::after  { content:" ]"; }
+.layout-tech .quote-title h3 { font:700 25pt var(--mono); letter-spacing:-.03em; color:#fff; }
+.layout-tech .quote-title p { font:400 9pt var(--mono); color:#9da7b3; }
+.layout-tech .quote-brand  { grid-area:2 / 1 / 3 / 2; }
+.layout-tech .quote-client { grid-area:2 / 2 / 3 / 3; }
+.layout-tech .document-logo { padding:1.5mm; background:#fff; border-radius:1mm; }
+.layout-tech .quote-party span { font:600 8pt var(--mono); color:var(--accent-2); }
+.layout-tech .quote-party p { color:#9da7b3; }
+.layout-tech .quote-meta { grid-area:3 / 1 / 4 / -1; grid-template-columns:repeat(4,minmax(0,1fr)); padding-top:5mm; border-top:.2mm solid rgb(255 255 255 / .16); }
+.layout-tech .quote-meta dt { font:400 7.5pt var(--mono); color:#8b949e; }
+.layout-tech .quote-meta dd { font:600 8.5pt var(--mono); color:#fff; }
+.layout-tech .document-items th { font:600 8pt var(--mono); border-bottom:.5mm solid var(--accent-2); }
+.layout-tech .document-items td:nth-child(n+2) { font-family:var(--mono); font-size:9pt; }
+.layout-tech .totals { padding:3mm 4mm; background:var(--soft); border-top:1mm solid var(--accent-2); }
+.layout-tech .totals div { font-family:var(--mono); font-size:9pt; }
+.layout-tech .quote-acceptance div { border-top-style:dashed; font-family:var(--mono); }
+
+
+/* =====================================================================
+   8. BOUTIQUE: tinted page, soft white cards, rounded table
+   ===================================================================== */
+.layout-boutique { --pad:13mm; background:var(--soft); }
+.layout-boutique .quote-top,
+.layout-boutique .quote-copy,
+.layout-boutique .totals,
+.layout-boutique .quote-acceptance,
+.layout-boutique .document-items { background:#fff; border-radius:4mm; box-shadow:0 .3mm 1mm rgb(16 24 40 / .06); }
+.layout-boutique .quote-top { margin-bottom:6mm; padding:9mm; }
+.layout-boutique .quote-title { grid-area:1 / 1 / 2 / 2; }
+.layout-boutique .quote-title span { padding:.8mm 3mm; border:0; background:var(--tint); }
+.layout-boutique .quote-title h3 { font-size:26pt; color:var(--accent); }
+.layout-boutique .quote-brand { grid-area:1 / 2 / 2 / 3; text-align:right; }
+.layout-boutique .document-logo { margin-left:auto; }
+.layout-boutique .quote-client,
+.layout-boutique .quote-meta { padding:5mm 6mm; background:var(--soft); border-radius:3mm; }
+.layout-boutique .quote-client { grid-area:2 / 1 / 3 / 2; }
+.layout-boutique .quote-meta   { grid-area:2 / 2 / 3 / 3; }
+.layout-boutique .quote-copy { margin-top:6mm; padding:6mm 7mm; }
+.layout-boutique .document-items { margin-top:6mm; border-collapse:separate; border-spacing:0; overflow:hidden; }
+.layout-boutique .document-items th { padding:3.5mm 5mm; background:var(--accent); color:#fff; border:0; }
+.layout-boutique .document-items td { padding:3.5mm 5mm; border-bottom:.2mm solid var(--soft); }
+.layout-boutique .document-items th:first-child, .layout-boutique .document-items td:first-child { padding-left:5mm; }
+.layout-boutique .document-items th:last-child, .layout-boutique .document-items td:last-child { padding-right:5mm; }
+.layout-boutique .document-items tbody tr:last-child td { border-bottom:0; }
+.layout-boutique .totals { width:min(100%,88mm); margin-top:6mm; padding:4mm 7mm; }
+.layout-boutique .totals .grand-total { margin-top:2mm; border-top:.3mm solid var(--tint); color:var(--accent); }
+.layout-boutique .totals .grand-total dt { color:var(--accent); }
+.layout-boutique .quote-acceptance { margin-top:6mm; padding:5mm 7mm 7mm; }
+
+
+/* =====================================================================
+   9. LEDGER: compact accounting form, every cell boxed (fits 50 lines)
+   ===================================================================== */
+.layout-ledger { --pad:12mm; font-size:9pt; line-height:1.4; }
+.layout-ledger .quote-top { grid-template-columns:1.25fr 1fr; gap:0; margin-bottom:6mm; border:.3mm solid var(--ink); }
+.layout-ledger .quote-top > * { padding:4mm; }
+.layout-ledger .quote-brand { border-right:.3mm solid var(--ink); border-bottom:.3mm solid var(--ink); }
+.layout-ledger .quote-title { background:var(--soft); border-bottom:.3mm solid var(--ink); }
+.layout-ledger .quote-title span { border-radius:0; text-transform:uppercase; letter-spacing:.1em; font-size:7.5pt; }
+.layout-ledger .quote-title h3 { font-size:21pt; font-weight:800; text-transform:uppercase; letter-spacing:.05em; }
+.layout-ledger .quote-client { border-right:.3mm solid var(--ink); }
+.layout-ledger .quote-meta { grid-template-columns:1fr; gap:0; }
+.layout-ledger .quote-meta div { display:flex; justify-content:space-between; gap:4mm; padding:1mm 0; border-bottom:.15mm solid var(--line); }
+.layout-ledger .document-items { margin-top:6mm; border:.3mm solid var(--ink); }
+.layout-ledger .document-items th { padding:2mm 2.5mm; background:var(--ink); color:#fff; border:.2mm solid var(--ink); text-transform:uppercase; letter-spacing:.08em; font-size:7.5pt; }
+.layout-ledger .document-items td { padding:1.8mm 2.5mm; border:.2mm solid var(--ink); }
+.layout-ledger .document-items th:first-child, .layout-ledger .document-items td:first-child { padding-left:2.5mm; }
+.layout-ledger .document-items th:last-child, .layout-ledger .document-items td:last-child { padding-right:2.5mm; }
+.layout-ledger .totals { width:82mm; border:.3mm solid var(--ink); }
+.layout-ledger .totals div { padding:1.6mm 3mm; border-bottom:.2mm solid var(--ink); }
+.layout-ledger .totals div:last-child { border-bottom:0; }
+.layout-ledger .totals .grand-total { margin:0; background:var(--soft); }
+.layout-ledger .quote-acceptance { gap:0; border:.3mm solid var(--ink); }
+.layout-ledger .quote-acceptance div { min-height:22mm; padding:2mm 3mm; border:0; border-right:.3mm solid var(--ink); }
+.layout-ledger .quote-acceptance div:last-child { border-right:0; }
+
+
+/* =====================================================================
+   10. DIAGONAL: slanted colour tab behind the title, bleeding top-right
+   ===================================================================== */
+.layout-diagonal .quote-top { gap:9mm 10mm; grid-template-columns:minmax(0,1fr) 88mm; }
+.layout-diagonal .quote-brand { grid-area:1 / 1 / 2 / 2; }
+.layout-diagonal .quote-title {
+  grid-area:1 / 2 / 2 / 3; margin:calc(var(--pad) * -1) calc(var(--pad) * -1) 0 0; padding:var(--pad) var(--pad) 8mm 24mm;
+  background:var(--accent); color:#fff; border-bottom:1.6mm solid var(--accent-2);
+  clip-path:polygon(16mm 0, 100% 0, 100% 100%, 0 100%);
+}
+.layout-diagonal .quote-title span { color:#fff; border-color:rgb(255 255 255 / .55); }
+.layout-diagonal .quote-title h3 { font-size:26pt; font-weight:800; }
+.layout-diagonal .quote-title p { color:rgb(255 255 255 / .8); }
+.layout-diagonal .quote-client { grid-area:2 / 1 / 3 / 2; }
+.layout-diagonal .quote-meta { grid-area:2 / 2 / 3 / 3; padding:4mm 5mm; background:var(--soft); border-left:1mm solid var(--accent); }
+.layout-diagonal .document-items th { color:var(--accent); border-bottom:.6mm solid var(--accent); }
+.layout-diagonal .totals .grand-total { color:var(--accent); border-top:.6mm solid var(--accent); }
+.layout-diagonal .totals .grand-total dt { color:var(--accent); }
+
+
+/* =====================================================================
+   11. SPLIT: two-tone left spine, big accent title, tinted info panels
+   ===================================================================== */
+.layout-split {
+  padding-left:calc(var(--pad) + 8mm);
+  background:linear-gradient(90deg, var(--accent) 0 6mm, var(--accent-2) 6mm 8mm, var(--paper) 8mm);
+}
+.layout-split .quote-top { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:7mm 8mm; }
+.layout-split .quote-title { grid-area:1 / 1 / 2 / 2; }
+.layout-split .quote-title span { padding:.8mm 3mm; border:0; background:var(--accent); color:#fff; }
+.layout-split .quote-title h3 { font-size:36pt; font-weight:800; line-height:1; letter-spacing:-.035em; color:var(--accent); }
+.layout-split .quote-brand { grid-area:1 / 2 / 2 / 3; text-align:right; }
+.layout-split .document-logo { margin-left:auto; }
+.layout-split .quote-client,
+.layout-split .quote-meta { padding:5mm 6mm; background:var(--soft); }
+.layout-split .quote-client { grid-area:2 / 1 / 3 / 2; border-left:1mm solid var(--accent); }
+.layout-split .quote-meta   { grid-area:2 / 2 / 3 / 3; }
+.layout-split .document-items th { color:var(--accent); border-bottom:.8mm solid var(--accent); }
+.layout-split .document-items td:first-child { font-weight:600; }
+.layout-split .totals { padding:3mm 5mm 0; background:var(--soft); border-left:1mm solid var(--accent); }
+.layout-split .totals .grand-total { margin:3mm -5mm 0; padding:3.5mm 5mm; background:var(--accent); color:#fff; }
+.layout-split .totals .grand-total dt { color:#fff; }
+
+
+/* =====================================================================
+   12. POSTER: outlined giant title, numbered rows, oversized total
+   ===================================================================== */
+.layout-poster { --pad:15mm; }
+.layout-poster .quote-top { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7mm 6mm; }
+.layout-poster .quote-title { grid-area:1 / 1 / 2 / -1; padding-bottom:5mm; border-bottom:.5mm solid var(--ink); }
+.layout-poster .quote-title span { margin-bottom:4mm; padding:1mm 3mm; border:0; border-radius:0; background:var(--accent); color:#fff; }
+.layout-poster .quote-title h3 {
+  margin:0; font-size:68pt; line-height:.85; font-weight:900; letter-spacing:-.04em; text-transform:uppercase;
+  color:transparent; -webkit-text-stroke:.45mm var(--accent);
+}
+.layout-poster .quote-title p { margin-top:4mm; font-size:12pt; font-weight:600; color:var(--ink); }
+.layout-poster .quote-brand  { grid-area:2 / 1 / 3 / 2; }
+.layout-poster .quote-client { grid-area:2 / 2 / 3 / 3; }
+.layout-poster .quote-meta   { grid-area:2 / 3 / 3 / 4; grid-template-columns:1fr; gap:1.5mm; }
+.layout-poster .quote-meta div { display:flex; justify-content:space-between; gap:3mm; }
+.layout-poster .document-items tbody { counter-reset:row; }
+.layout-poster .document-items tbody tr { counter-increment:row; }
+.layout-poster .document-items td:first-child { position:relative; padding-left:14mm; }
+.layout-poster .document-items td:first-child::before {
+  content:counter(row, decimal-leading-zero); position:absolute; left:0; top:2.4mm;
+  font-size:13pt; font-weight:800; line-height:1; color:var(--accent-2);
+}
+.layout-poster .document-items th { color:var(--ink); border-bottom-width:.5mm; }
+.layout-poster .document-items th:first-child { padding-left:14mm; }
+.layout-poster .quote-copy h4 { display:inline-block; padding:.6mm 2.5mm; background:var(--soft); }
+.layout-poster .totals { width:min(100%,100mm); }
+.layout-poster .totals .grand-total { border-top:.5mm solid var(--ink); }
+.layout-poster .totals .grand-total dd { font-size:24pt; font-weight:900; letter-spacing:-.03em; color:var(--accent); }
+
+
+/* =====================================================================
+   Print: A4, exact colours, page-break safe
+   ===================================================================== */
+@page { size:A4; margin:0; }
+
+@media print {
+  .styled-quote {
+    width:210mm; max-width:none; min-height:296mm; margin:0; border-radius:0; box-shadow:none; overflow:visible;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    -webkit-box-decoration-break:clone; box-decoration-break:clone; /* repeats top/bottom padding on page 2+ */
+  }
+  .styled-quote .quote-top > *,
+  .styled-quote .quote-copy,
+  .styled-quote .totals,
+  .styled-quote .quote-acceptance { box-shadow:none; }
+  .styled-quote .quote-acceptance { break-inside:avoid; }
+}
+
+
+/* =====================================================================
+   Template picker thumbnails (used by TemplatePicker)
+   ===================================================================== */
+.template-picker .tp-grid { display:grid; grid-template-columns:repeat(auto-fill, 128px); gap:12px; margin-top:10px; }
+.template-picker .tp-card { position:relative; display:flex; flex-direction:column; gap:6px; padding:4px; border:2px solid transparent; border-radius:10px; }
+.template-picker .tp-card.is-active { border-color:#3b74d4; background:rgb(59 116 212 / .06); }
+.template-picker .tp-thumb { position:relative; width:120px; height:170px; overflow:hidden; border:1px solid #e3e6ec; border-radius:4px; background:#fff; }
+.template-picker .tp-thumb .styled-quote {
+  position:absolute; top:0; left:0; width:794px; max-width:none; margin:0;
+  border-radius:0; box-shadow:none; transform:scale(.1511); transform-origin:top left; pointer-events:none;
+}
+.template-picker .tp-name { font-size:.8rem; font-weight:600; text-align:center; }
+.template-picker .tp-hit { position:absolute; inset:0; border:0; border-radius:8px; background:transparent; cursor:pointer; }
+.template-picker .tp-hit:focus-visible { outline:3px solid #3b74d4; outline-offset:2px; }
+.template-picker .tp-swatches { display:flex; gap:10px; margin-top:14px; }
+.template-picker .tp-swatch { width:26px; height:26px; border:2px solid #fff; border-radius:50%; box-shadow:0 0 0 1px #c5cad3; cursor:pointer; }
+.template-picker .tp-swatch[aria-pressed="true"] { box-shadow:0 0 0 2px #171a21; }
+.template-picker .tp-swatch:focus-visible { outline:3px solid #3b74d4; outline-offset:3px; }
+
+@media print { .template-picker { display:none; } }
+
+.draft-controls {
+  margin-bottom: 14px;
+}
+
+.draft-controls > .hint {
+  margin-top: 8px;
+}
+
+@media print {
+  .draft-controls {
+    display: none;
+  }
+}
+
+/* Gallery and live preview */
+.template-picker .tp-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(128px, 100%), 1fr));
+}
+
+.template-picker .tp-card {
+  align-items: center;
+  padding: 2px;
+}
+
+.template-picker .tp-thumb {
+  max-width: 100%;
+  border: 0;
+  box-shadow: 0 0 0 1px #e3e6ec;
+}
+
+.template-picker .tp-swatches {
+  flex-wrap: wrap;
+}
+
+.styled-quote {
+  overflow-wrap: anywhere;
+}
+
+.styled-quote .totals dd {
+  text-align: right;
+}
+
+@media screen {
+  .quote-preview-frame {
+    overflow: clip;
+  }
+
+  .quote-preview-frame > .styled-quote {
+    width: 210mm;
+    max-width: none;
+    zoom: var(--quote-preview-scale, 1);
+  }
+}
+
+/* Editor controls */
+.template-field {
+  margin-top: 12px;
+}
+
+.template-field label,
+.category-picker label {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.contact-editor {
+  margin-top: 14px;
+  padding: 10px 0;
+  border-block: 1px solid var(--border);
+}
+
+.contact-editor summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.acceptance-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.category-picker {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.item-suggestions {
+  margin-bottom: 12px;
+}
+
+.item-suggestions .actions {
+  margin-top: 6px;
+}
+
+.catalog-picker {
+  margin-top: 14px;
+}
+
+.catalog-panel,
+.catalog-preview {
+  display: grid;
+  gap: 9px;
+}
+
+.catalog-panel {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--canvas);
+  overflow-wrap: anywhere;
+}
+
+.catalog-panel .hint,
+.catalog-row .hint {
+  margin: 0;
+}
+
+.catalog-list {
+  display: grid;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.catalog-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  padding: 9px;
+  border-radius: 7px;
+  background: var(--paper);
+  font-size: 13px;
+}
+
+.catalog-issues {
+  max-height: 180px;
+  overflow: auto;
+  margin: 8px 0;
+  padding-left: 22px;
+  font-size: 13px;
+}
+
+.catalog-preview > .button {
+  justify-self: start;
+}
