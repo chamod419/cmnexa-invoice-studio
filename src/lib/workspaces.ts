@@ -17,8 +17,9 @@ type WorkspaceDocument = WorkspaceProfile & {
   createdAt: Date;
 };
 
-function workspaces() {
-  return getDatabase().collection<WorkspaceDocument>("workspaces");
+async function workspaces() {
+  const db = await getDatabase();
+  return db.collection<WorkspaceDocument>("workspaces");
 }
 
 function isCurrency(value: unknown): value is Currency {
@@ -28,7 +29,8 @@ function isCurrency(value: unknown): value is Currency {
 export async function findWorkspaceForUser(
   userId: string,
 ): Promise<WorkspaceProfile | null> {
-  const workspace = await workspaces().findOne({ _id: userId });
+  const collection = await workspaces();
+  const workspace = await collection.findOne({ _id: userId });
 
   if (!workspace) return null;
 
@@ -63,7 +65,8 @@ export async function createWorkspace(formData: FormData) {
   }
 
   try {
-    await workspaces().updateOne(
+    const collection = await workspaces();
+    await collection.updateOne(
       { _id: user.id },
       { $setOnInsert: { name, categoryId, currency, createdAt: new Date() } },
       { upsert: true },

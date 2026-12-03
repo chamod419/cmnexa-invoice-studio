@@ -21,15 +21,14 @@ type CatalogDocument = CatalogItem & {
 const maxBodyBytes = 1024 * 1024;
 const resultLimit = 24;
 
-function catalog() {
-  return getDatabase().collection<CatalogDocument>("catalog_items");
+async function catalog() {
+  const db = await getDatabase();
+  return db.collection<CatalogDocument>("catalog_items");
 }
 
 let indexes: Promise<unknown> | undefined;
 
-function ensureCatalogIndexes() {
-  const collection = catalog();
-
+function ensureCatalogIndexes(collection: Awaited<ReturnType<typeof catalog>>) {
   indexes ??= Promise.all([
     collection.createIndex({ workspaceId: 1, skuKey: 1 }, { unique: true }),
     collection.createIndex({ workspaceId: 1, currency: 1, nameKey: 1, skuKey: 1 }),
@@ -84,9 +83,10 @@ export async function GET(request: Request) {
     ? { $or: [{ nameKey: { $regex: literal } }, { skuKey: { $regex: literal } }] }
     : {};
 
-  await ensureCatalogIndexes();
+  const collection = await catalog();
+  await ensureCatalogIndexes(collection);
 
-  const results = await catalog()
+  const results = await collection
     .find(
       { workspaceId: access.workspaceId, currency, ...filter },
       { projection: { _id: 0, sku: 1, name: 1, price: 1, unit: 1, currency: 1 } },
@@ -136,10 +136,11 @@ export async function POST(request: Request) {
   const { items, issues } = validateCatalogRows(payload.rows, access.currency);
   const workspaceId = access.workspaceId;
 
-  await ensureCatalogIndexes();
+  const collection = await catalog();
+  await ensureCatalogIndexes(collection);
 
   if (payload.mode === "preview") {
-    const existing = await catalog().distinct("skuKey", {
+    const existing = await collection.distinct("skuKey", {
       workspaceId,
       skuKey: { $in: items.map((item) => catalogKey(item.sku)) },
     });
@@ -163,7 +164,7 @@ export async function POST(request: Request) {
   let inserted: number;
 
   try {
-    const result = await catalog().bulkWrite(
+    const result = await collection.bulkWrite(
       items.map((item) => {
         const skuKey = catalogKey(item.sku);
 

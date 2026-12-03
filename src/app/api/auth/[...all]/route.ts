@@ -1,7 +1,8 @@
 import { getAuth } from "@/lib/server-auth";
 
-function handleAuth(request: Request) {
-  return getAuth().handler(request);
+async function handleAuth(request: Request) {
+  const auth = await getAuth();
+  return auth.handler(request);
 }
 
 export const GET = handleAuth;

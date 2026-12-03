@@ -98,14 +98,15 @@ const draftInput = z.object({
     .nullable(),
 });
 
-function collection() {
-  return getDatabase().collection<DraftDocument>("quotation_drafts");
+async function draftCollection() {
+  const db = await getDatabase();
+  return db.collection<DraftDocument>("quotation_drafts");
 }
 
 let listIndex: Promise<string> | undefined;
 
-function ensureListIndex() {
-  listIndex ??= collection()
+function ensureListIndex(collection: Awaited<ReturnType<typeof draftCollection>>) {
+  listIndex ??= collection
     .createIndex({ workspaceId: 1, updatedAt: -1, _id: -1 })
     .catch((error: unknown) => {
       listIndex = undefined;
@@ -158,7 +159,8 @@ export async function GET(request: Request) {
       return json({ error: "Invalid draft ID." }, 400);
     }
 
-    const draft = await collection().findOne({
+    const collection = await draftCollection();
+    const draft = await collection.findOne({
       _id: id,
       workspaceId: access.workspaceId,
     });
@@ -191,10 +193,11 @@ export async function GET(request: Request) {
     ];
   }
 
-  await ensureListIndex();
+  const collection = await draftCollection();
+  await ensureListIndex(collection);
 
   const pageSize = 20;
-  const found = await collection()
+  const found = await collection
     .find(filter, {
       projection: {
         version: 1,
@@ -265,12 +268,13 @@ export async function PUT(request: Request) {
 
   const updatedAt = new Date();
   const content = { quote, logo, contentHash, updatedAt };
+  const collection = await draftCollection();
 
   if (version === 0) {
     const draft = { ...owner, ...content, createdAt: updatedAt, version: 1 };
 
     try {
-      await collection().insertOne(draft);
+      await collection.insertOne(draft);
       return json({ draft: metadata(draft) }, 201);
     } catch (error) {
       if (!(error instanceof MongoServerError && error.code === 11000)) {
@@ -278,7 +282,7 @@ export async function PUT(request: Request) {
       }
     }
   } else {
-    const draft = await collection().findOneAndUpdate(
+    const draft = await collection.findOneAndUpdate(
       { ...owner, version },
       { $set: content, $inc: { version: 1 } },
       { returnDocument: "after" },
@@ -287,7 +291,7 @@ export async function PUT(request: Request) {
     if (draft) return json({ draft: metadata(draft) });
   }
 
-  const existing = await collection().findOne(owner);
+  const existing = await collection.findOne(owner);
 
   if (!existing) return json({ error: "Draft not found." }, 404);
 

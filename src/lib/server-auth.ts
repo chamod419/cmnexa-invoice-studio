@@ -2,6 +2,7 @@ import "server-only";
 
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
+import { getSessionCookie } from "better-auth/cookies";
 import { MongoClient } from "mongodb";
 import { headers } from "next/headers";
 import { after } from "next/server";
@@ -14,20 +15,40 @@ function requireEnv(name: string) {
 }
 
 const mongoGlobal = globalThis as typeof globalThis & {
-  cmnexaMongoClient?: MongoClient;
+  cmnexaMongoConnection?: Promise<MongoClient>;
 };
+const databaseName = "cmnexa_invoice_studio";
 
 function getMongoClient() {
-  mongoGlobal.cmnexaMongoClient ??= new MongoClient(requireEnv("MONGODB_URI"), {
+  if (mongoGlobal.cmnexaMongoConnection) {
+    return mongoGlobal.cmnexaMongoConnection;
+  }
+
+  const client = new MongoClient(requireEnv("MONGODB_URI"), {
     serverSelectionTimeoutMS: 5000,
     maxPoolSize: 10,
   });
 
-  return mongoGlobal.cmnexaMongoClient;
+  // Discard a failed client so the next request can establish a new connection.
+  const connection = client.connect().catch((error: unknown) => {
+    forgetConnection();
+    throw error;
+  });
+
+  function forgetConnection() {
+    if (mongoGlobal.cmnexaMongoConnection === connection) {
+      mongoGlobal.cmnexaMongoConnection = undefined;
+    }
+  }
+
+  client.once("topologyClosed", forgetConnection);
+  mongoGlobal.cmnexaMongoConnection = connection;
+  return connection;
 }
 
-export function getDatabase() {
-  return getMongoClient().db("cmnexa_invoice_studio");
+export async function getDatabase() {
+  const client = await getMongoClient();
+  return client.db(databaseName);
 }
 
 function googleConfig() {
@@ -48,7 +69,7 @@ export function isGoogleEnabled() {
   return googleConfig() !== null;
 }
 
-function createAuth() {
+function createAuth(client: MongoClient) {
   const secret = requireEnv("BETTER_AUTH_SECRET");
 
   if (secret.length < 32) {
@@ -61,7 +82,7 @@ function createAuth() {
     appName: "CMNexa Invoice Studio",
     baseURL: requireEnv("BETTER_AUTH_URL"),
     secret,
-    database: mongodbAdapter(getDatabase(), { client: getMongoClient() }),
+    database: mongodbAdapter(client.db(databaseName), { client }),
     user: { modelName: "auth_users" },
     session: { modelName: "auth_sessions" },
     verification: { modelName: "auth_verifications" },
@@ -110,16 +131,24 @@ function createAuth() {
   });
 }
 
-let auth: ReturnType<typeof createAuth> | undefined;
+let auth: { client: MongoClient; instance: ReturnType<typeof createAuth> } | undefined;
 
-export function getAuth() {
-  auth ??= createAuth();
-  return auth;
+export async function getAuth() {
+  const client = await getMongoClient();
+
+  if (auth?.client !== client) {
+    auth = { client, instance: createAuth(client) };
+  }
+
+  return auth.instance;
 }
 
 export async function getStudioUser() {
   const requestHeaders = await headers();
-  const session = await getAuth().api.getSession({ headers: requestHeaders });
+  if (!getSessionCookie(requestHeaders)) return null;
+
+  const auth = await getAuth();
+  const session = await auth.api.getSession({ headers: requestHeaders });
 
   return session?.user.emailVerified ? session.user : null;
 }
