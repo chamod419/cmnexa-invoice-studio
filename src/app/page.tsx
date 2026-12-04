@@ -87,12 +87,12 @@ async function AccountGate({ searchParams }: { searchParams: Query }) {
 
           <nav className="account-links" aria-label="Account options">
             {mode === "sign-in" ? (
-              <>
-                <Link href="/?auth=sign-up">Create an account</Link>
-                <Link href="/?auth=forgot-password">Forgot password?</Link>
-              </>
+              <Link href="/?auth=sign-up">Create an account</Link>
             ) : (
               <Link href="/?auth=sign-in">Back to sign in</Link>
+            )}
+            {(mode === "sign-in" || mode === "sign-up") && (
+              <Link href="/?auth=forgot-password">Forgot password?</Link>
             )}
             <Link href="/">Back to quotations</Link>
           </nav>

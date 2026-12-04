@@ -66,11 +66,13 @@ export function AuthForm({
         const result = await authClient.signIn.email({ email: address, password });
 
         if (result.error) {
-          setError(
-            result.error.status === 429
-              ? "Too many sign-in attempts. Try again later."
-              : "Unable to sign in with those details.",
-          );
+          if (result.error.status === 429) {
+            setError("Too many sign-in attempts. Try again later.");
+          } else if (result.error.code === "INVALID_EMAIL_OR_PASSWORD") {
+            setError("Unable to sign in. Check your password or choose Forgot password.");
+          } else {
+            setError("Sign-in could not be completed. Try again in a moment.");
+          }
           return;
         }
 
