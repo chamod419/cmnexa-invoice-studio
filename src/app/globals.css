@@ -23,9 +23,10 @@ button, input, select, textarea { font: inherit; }
 }
 
 .quotation-workspace {
+  --workspace-bottom-padding: 52px;
   width: min(1200px, calc(100% - 40px));
   margin-inline: auto;
-  padding-block: 36px 52px;
+  padding-block: 36px var(--workspace-bottom-padding);
 }
 
 .workspace-heading,
@@ -190,6 +191,24 @@ button, input, select, textarea { font: inherit; }
 
 .preview { background: var(--soft); }
 .preview h2 { margin-bottom: 12px; }
+
+@media screen and (width > 800px) {
+  .quotation-grid > .preview {
+    --preview-top: 16px;
+    position: sticky;
+    top: var(--preview-top);
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - var(--preview-top) - var(--workspace-bottom-padding));
+    max-height: calc(100dvh - var(--preview-top) - var(--workspace-bottom-padding));
+  }
+
+  .preview > .quote-preview-frame {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+}
 
 @media (max-width: 800px) {
   .quotation-workspace {

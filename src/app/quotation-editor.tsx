@@ -806,7 +806,13 @@ const [draftSession, setDraftSession] = useState(0);
   aria-labelledby="preview-heading"
 >
   <h2 id="preview-heading">Live preview</h2>
-  <div className="quote-preview-frame" ref={previewFrame}>
+  <div
+    className="quote-preview-frame"
+    ref={previewFrame}
+    role="region"
+    aria-label="Quotation document"
+    tabIndex={0}
+  >
     <QuotationDocument quote={quote} logo={logo} />
   </div>
 </section>
