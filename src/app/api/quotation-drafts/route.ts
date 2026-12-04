@@ -6,6 +6,7 @@ import type {
   DraftSnapshot,
   DraftSummary,
 } from "@/lib/draft-types";
+import { logoInput } from "@/lib/quotation-logo";
 import { currencies } from "@/lib/quotation";
 import { readBoundedJson } from "@/lib/read-bounded-json";
 import { getDatabase, getStudioUser } from "@/lib/server-auth";
@@ -37,30 +38,6 @@ const line = z.object({
   referenceLabel: z.string().max(80),
 });
 
-const maxLogoBytes = 1024 * 1024;
-
-function isSupportedLogo(logo: string) {
-  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(logo);
-
-  if (!match || match[2].length % 4 !== 0) return false;
-
-  const bytes = Buffer.from(match[2], "base64");
-  if (!bytes.length || bytes.length > maxLogoBytes) return false;
-
-  if (match[1] === "png") {
-    return bytes.subarray(0, 8).toString("hex") === "89504e470d0a1a0a";
-  }
-
-  if (match[1] === "jpeg") {
-    return bytes.subarray(0, 3).toString("hex") === "ffd8ff";
-  }
-
-  return (
-    bytes.subarray(0, 4).toString("ascii") === "RIFF" &&
-    bytes.subarray(8, 12).toString("ascii") === "WEBP"
-  );
-}
-
 const draftInput = z.object({
   id: z.uuid(),
   version: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER - 1),
@@ -91,11 +68,7 @@ const draftInput = z.object({
       showAcceptance: z.boolean(),
     }),
   }),
-  logo: z
-    .string()
-    .max(Math.ceil(maxLogoBytes / 3) * 4 + 32)
-    .refine(isSupportedLogo)
-    .nullable(),
+  logo: logoInput,
 });
 
 async function draftCollection() {

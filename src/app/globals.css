@@ -76,6 +76,26 @@ button, input, select, textarea { font: inherit; }
 .primary:hover { background: #256149; }
 .preview-link { display: none; }
 
+.guest-account-links,
+.business-defaults { margin-top: 14px; }
+
+.guest-design > summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.guest-design-settings {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.guest-design-settings > .panel {
+  padding: 0;
+  border: 0;
+}
+
 .quotation-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);

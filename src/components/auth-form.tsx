@@ -14,7 +14,7 @@ const actions: Record<AuthMode, string> = {
   "reset-password": "Save new password",
 };
 
-const verificationCallback = "/?verified=1";
+const verificationCallback = "/?auth=sign-in&verified=1";
 const subscribeToHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
@@ -86,7 +86,8 @@ export function AuthForm({
           return;
         }
 
-        window.location.reload();
+        router.replace("/");
+        router.refresh();
       } else if (mode === "forgot-password") {
         const result = await authClient.requestPasswordReset({
           email: address,
@@ -115,7 +116,7 @@ export function AuthForm({
           return;
         }
 
-        router.replace("/?reset=1");
+        router.replace("/?auth=sign-in&reset=1");
         router.refresh();
       }
     } catch {

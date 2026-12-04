@@ -18,7 +18,7 @@ export function AuthButton({ mode }: { mode: "sign-in" | "sign-out" }) {
         const result = await authClient.signIn.social({
           provider: "google",
           callbackURL: "/",
-          errorCallbackURL: "/",
+          errorCallbackURL: "/?auth=sign-in",
           disableRedirect: true,
         });
 

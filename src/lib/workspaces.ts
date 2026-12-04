@@ -4,12 +4,16 @@ import { MongoServerError } from "mongodb";
 import { redirect } from "next/navigation";
 import { categoryGroups } from "./business-categories";
 import { currencies, type Currency } from "./quotation";
+import type { Contact } from "./quotation-studio";
 import { getDatabase, getStudioUser } from "./server-auth";
 
 export type WorkspaceProfile = {
   name: string;
   categoryId: string;
   currency: Currency;
+  business?: Contact;
+  logo?: string | null;
+  templateId?: string;
 };
 
 type WorkspaceDocument = WorkspaceProfile & {
@@ -38,7 +42,16 @@ export async function findWorkspaceForUser(
     name: workspace.name,
     categoryId: workspace.categoryId,
     currency: workspace.currency,
+    business: workspace.business,
+    logo: workspace.logo,
+    templateId: workspace.templateId,
   };
+}
+
+export async function updateWorkspaceForUser(userId: string, profile: WorkspaceProfile) {
+  const collection = await workspaces();
+  const result = await collection.updateOne({ _id: userId }, { $set: profile });
+  return result.matchedCount > 0;
 }
 
 export async function createWorkspace(formData: FormData) {

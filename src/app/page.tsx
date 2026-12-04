@@ -24,19 +24,25 @@ const titles: Record<AuthMode, string> = {
   "reset-password": "Set a new password",
 };
 
-function readAuthMode(mode?: string): AuthMode {
-  if (mode === "sign-up" || mode === "forgot-password" || mode === "reset-password") {
+function readAuthMode(mode?: string): AuthMode | null {
+  if (mode === "sign-in" || mode === "sign-up" || mode === "forgot-password" || mode === "reset-password") {
     return mode;
   }
 
-  return "sign-in";
+  return null;
 }
 
 async function AccountGate({ searchParams }: { searchParams: Query }) {
   const [user, query] = await Promise.all([getStudioUser(), searchParams]);
-  const mode = readAuthMode(query.auth);
+  const requestedMode = readAuthMode(query.auth);
+  const hasAuthNotice = Boolean(query.error || query.verified === "1" || query.reset === "1");
 
-  if (!user || mode === "reset-password") {
+  if (!user && !requestedMode && !hasAuthNotice) {
+    return <QuotationEditor key="guest" />;
+  }
+
+  if (!user || requestedMode === "reset-password") {
+    const mode = requestedMode ?? "sign-in";
     const showGoogle =
       isGoogleEnabled() && (mode === "sign-in" || mode === "sign-up");
 
@@ -86,8 +92,9 @@ async function AccountGate({ searchParams }: { searchParams: Query }) {
                 <Link href="/?auth=forgot-password">Forgot password?</Link>
               </>
             ) : (
-              <Link href="/">Back to sign in</Link>
+              <Link href="/?auth=sign-in">Back to sign in</Link>
             )}
+            <Link href="/">Back to quotations</Link>
           </nav>
         </section>
       </main>

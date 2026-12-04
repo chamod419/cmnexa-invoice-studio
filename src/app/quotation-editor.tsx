@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -21,6 +22,7 @@ import { currencies, type Currency } from "@/lib/quotation";
 import {
   contactFields,
   emptyStudioQuote,
+  resolveTemplate,
   studioItem,
   studioSample,
   validateStudioQuote,
@@ -117,22 +119,34 @@ const textSections: { key: TextDetail; label: string }[] = [
   { key: "payment", label: "Payment instructions" },
 ];
 
-function workspaceDraft(workspace: WorkspaceProfile): StudioQuote {
+function workspaceDraft(workspace?: WorkspaceProfile): StudioQuote {
+  const draft = emptyStudioQuote();
+  if (!workspace) return draft;
+
   return {
-    ...emptyStudioQuote(),
+    ...draft,
     businessName: workspace.name,
     categoryId: workspace.categoryId,
     currency: workspace.currency,
+    templateId: workspace.templateId ?? draft.templateId,
+    details: {
+      ...draft.details,
+      business: workspace.business ?? draft.details.business,
+    },
   };
 }
 
 export default function QuotationEditor({
   workspace,
 }: {
-  workspace: WorkspaceProfile;
+  workspace?: WorkspaceProfile;
 }) {
+  const [businessDefaults, setBusinessDefaults] = useState(workspace);
   const [quote, setQuote] = useState(() => workspaceDraft(workspace));
-  const [logo, setLogo] = useState<string | null>(null);
+  const [logo, setLogo] = useState<string | null>(() => workspace?.logo ?? null);
+  const [savingDefaults, setSavingDefaults] = useState(false);
+  const [defaultsNotice, setDefaultsNotice] = useState("");
+  const [defaultsError, setDefaultsError] = useState("");
   const [loadingLogo, setLoadingLogo] = useState(false);
   const [logoError, setLogoError] = useState("");
   const [printError, setPrintError] = useState("");
@@ -292,32 +306,73 @@ const [draftSession, setDraftSession] = useState(0);
   }
 
   function applyDraft(snapshot: DraftSnapshot | null): DraftSnapshot {
-  const next = snapshot ?? { quote: workspaceDraft(workspace), logo: null };
+    const next = snapshot ?? {
+      quote: workspaceDraft(businessDefaults),
+      logo: businessDefaults?.logo ?? null,
+    };
 
-  setQuote(next.quote);
-  setLogo(next.logo);
-  setLogoError("");
-  setPrintError("");
-  nextId.current = Math.max(0, ...next.quote.items.map((item) => item.id)) + 1;
+    setQuote(next.quote);
+    setLogo(next.logo);
+    setLogoError("");
+    setPrintError("");
+    setDefaultsNotice("");
+    setDefaultsError("");
+    nextId.current = Math.max(0, ...next.quote.items.map((item) => item.id)) + 1;
 
-  return next;
-}
-
-function loadSample() {
-  const hasContent =
-    logo || JSON.stringify(quote) !== JSON.stringify(workspaceDraft(workspace));
-
-  if (hasContent && !window.confirm("Replace the current draft with the sample?")) {
-    return;
+    return next;
   }
 
-  applyDraft({
-    quote: { ...studioSample(quote.categoryId), templateId: quote.templateId },
-    logo: null,
-  });
+  function loadSample() {
+    const hasContent = logo !== (businessDefaults?.logo ?? null) ||
+      JSON.stringify(quote) !== JSON.stringify(workspaceDraft(businessDefaults));
 
-  setDraftSession((current) => current + 1);
-}
+    if (hasContent && !window.confirm("Replace the current draft with the sample?")) {
+      return;
+    }
+
+    applyDraft({
+      quote: { ...studioSample(quote.categoryId), templateId: quote.templateId },
+      logo: null,
+    });
+
+    setDraftSession((current) => current + 1);
+  }
+
+  async function saveBusinessDefaults() {
+    if (!workspace || savingDefaults || loadingLogo) return;
+
+    setSavingDefaults(true);
+    setDefaultsNotice("");
+    setDefaultsError("");
+
+    try {
+      const response = await fetch("/api/workspace", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: quote.businessName,
+          categoryId: quote.categoryId,
+          currency: quote.currency,
+          templateId: resolveTemplate(quote.templateId).id,
+          business: quote.details.business,
+          logo,
+        }),
+      });
+      const result: { profile?: WorkspaceProfile; error?: string } = await response.json();
+
+      if (!response.ok || !result.profile) {
+        setDefaultsError(result.error ?? "Could not save your business defaults.");
+        return;
+      }
+
+      setBusinessDefaults(result.profile);
+      setDefaultsNotice("Business defaults saved for new quotations.");
+    } catch {
+      setDefaultsError("Could not save your business defaults. Try again.");
+    } finally {
+      setSavingDefaults(false);
+    }
+  }
 
   async function uploadLogo(event: ChangeEvent<HTMLInputElement>) {
     const file = event.currentTarget.files?.[0];
@@ -371,12 +426,33 @@ function loadSample() {
     window.print();
   }
 
+  const designOptions = (
+    <>
+      <BusinessSetup
+        categoryId={quote.categoryId}
+        templateId={quote.templateId}
+        onCategoryChange={(id) => update("categoryId", id)}
+        onTemplateChange={(id) => update("templateId", id)}
+      />
+      <TemplatePicker
+        templateId={quote.templateId}
+        onChange={(id) => update("templateId", id)}
+      />
+    </>
+  );
+
   return (
     <main className="quotation-workspace">
       <header className="workspace-heading">
         <div>
-          <p className="brand-name">{workspace.name}</p>
+          <p className="brand-name">{businessDefaults?.name ?? "CMNexa Invoice Studio"}</p>
           <h1>New quotation</h1>
+          {!workspace && (
+            <nav className="account-links guest-account-links" aria-label="Account">
+              <Link href="/?auth=sign-in">Sign in</Link>
+              <Link href="/?auth=sign-up">Create an account</Link>
+            </nav>
+          )}
         </div>
 
         <div className="actions">
@@ -402,18 +478,20 @@ function loadSample() {
             Print / Save PDF
           </button>
 
-          <AuthButton mode="sign-out" />
+          {workspace && <AuthButton mode="sign-out" />}
         </div>
       </header>
 
-      <QuotationDrafts
-  key={draftSession}
-  quote={quote}
-  logo={logo}
-  loadingLogo={loadingLogo}
-  onApply={applyDraft}
-  onOpeningChange={setOpeningDraft}
-/>
+      {workspace && (
+        <QuotationDrafts
+          key={draftSession}
+          quote={quote}
+          logo={logo}
+          loadingLogo={loadingLogo}
+          onApply={applyDraft}
+          onOpeningChange={setOpeningDraft}
+        />
+      )}
 
       <div className="print-alert" role="alert" tabIndex={-1} ref={errorBox}>
         {printError && <p>{printError}</p>}
@@ -421,22 +499,19 @@ function loadSample() {
 
       <div className="quotation-grid">
         <div className="editor" inert={openingDraft}>
-          <BusinessSetup
-            categoryId={quote.categoryId}
-            templateId={quote.templateId}
-            onCategoryChange={(id) => update("categoryId", id)}
-            onTemplateChange={(id) => update("templateId", id)}
-          />
-
-          <TemplatePicker
-  templateId={quote.templateId}
-  onChange={(id) => update("templateId", id)}
-/>
+          {workspace ? designOptions : (
+            <details className="panel guest-design">
+              <summary>Design and business type</summary>
+              <div className="guest-design-settings">{designOptions}</div>
+            </details>
+          )}
 
           <section className="panel" aria-labelledby="details-heading">
             <h2 id="details-heading">Quotation details</h2>
             <p className="hint">
-              Use Save draft to continue editing later.
+              {workspace
+                ? "Use Save draft to continue editing later."
+                : "You can download a PDF without an account. Save it before leaving this page."}
             </p>
 
             <div className="field-grid">
@@ -536,6 +611,20 @@ function loadSample() {
             </div>
 
             {logoError && <p className="error" role="alert">{logoError}</p>}
+
+            {workspace && (
+              <div className="business-defaults">
+                <button className="button" type="button" onClick={saveBusinessDefaults}
+                  disabled={loadingLogo || savingDefaults} aria-describedby="business-defaults-hint">
+                  {savingDefaults ? "Saving business defaults…" : "Save business defaults"}
+                </button>
+                <p className="hint" id="business-defaults-hint">
+                  Reuse your business details, logo, currency, and design on new quotations.
+                </p>
+                {defaultsNotice && <p className="hint" role="status">{defaultsNotice}</p>}
+                {defaultsError && <p className="error" role="alert">{defaultsError}</p>}
+              </div>
+            )}
           </section>
 
           <section className="panel" aria-labelledby="items-heading">
@@ -626,12 +715,14 @@ function loadSample() {
               </fieldset>
             ))}
 
-            <CatalogPicker
-              currency={quote.currency}
-              defaultCurrency={workspace.currency}
-              onAdd={addCatalogItem}
-              disabled={itemLimitReached}
-            />
+            {businessDefaults && (
+              <CatalogPicker
+                currency={quote.currency}
+                defaultCurrency={businessDefaults.currency}
+                onAdd={addCatalogItem}
+                disabled={itemLimitReached}
+              />
+            )}
 
             <SuggestedItems
               category={category}
