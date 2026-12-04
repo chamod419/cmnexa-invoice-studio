@@ -36,19 +36,13 @@ function mailTransport() {
   return transport;
 }
 
-export async function sendAuthEmail(
-  type: "verify" | "reset",
-  email: string,
-  url: string,
-) {
-  const action = type === "verify" ? "Verify your email" : "Reset your password";
-
+export async function sendPasswordResetEmail(email: string, url: string) {
   try {
     await mailTransport().sendMail({
       from: requiredMailSetting("SMTP_FROM"),
       to: { address: email },
-      subject: `${action} | CMNexa Invoice Studio`,
-      text: `${action} for CMNexa Invoice Studio:\n\n${url}\n\nIf you did not request this, you can ignore this email.`,
+      subject: "Reset your password | CMNexa Invoice Studio",
+      text: `Reset your password for CMNexa Invoice Studio:\n\n${url}\n\nIf you did not request this, you can ignore this email.`,
     });
   } catch (error) {
     const code =
@@ -56,6 +50,6 @@ export async function sendAuthEmail(
         ? String(error.code)
         : "CONFIG_OR_SMTP_ERROR";
 
-    console.error("Could not send Studio account email.", { type, code });
+    console.error("Could not send Studio password reset email.", { code });
   }
 }

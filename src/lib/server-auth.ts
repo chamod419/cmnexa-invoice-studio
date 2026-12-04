@@ -6,7 +6,7 @@ import { getSessionCookie } from "better-auth/cookies";
 import { MongoClient } from "mongodb";
 import { headers } from "next/headers";
 import { after } from "next/server";
-import { sendAuthEmail } from "./auth-email";
+import { sendPasswordResetEmail } from "./auth-email";
 
 function requireEnv(name: string) {
   const value = process.env[name]?.trim();
@@ -97,22 +97,15 @@ function createAuth(client: MongoClient) {
     socialProviders: google ? { google } : {},
     emailAndPassword: {
       enabled: true,
+      // The form signs in separately so duplicate sign-ups get a generic response.
       autoSignIn: false,
-      requireEmailVerification: true,
+      requireEmailVerification: false,
       minPasswordLength: 12,
       maxPasswordLength: 128,
       resetPasswordTokenExpiresIn: 1800,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, url }) =>
-        sendAuthEmail("reset", user.email, url),
-    },
-    emailVerification: {
-      sendOnSignUp: true,
-      sendOnSignIn: false,
-      autoSignInAfterVerification: false,
-      expiresIn: 3600,
-      sendVerificationEmail: ({ user, url }) =>
-        sendAuthEmail("verify", user.email, url),
+        sendPasswordResetEmail(user.email, url),
     },
     rateLimit: {
       enabled: true,
@@ -121,7 +114,6 @@ function createAuth(client: MongoClient) {
       customRules: {
         "/sign-in/email": { window: 60, max: 10 },
         "/sign-up/email": { window: 600, max: 5 },
-        "/send-verification-email": { window: 300, max: 3 },
         "/request-password-reset": { window: 300, max: 3 },
       },
     },
@@ -150,5 +142,5 @@ export async function getStudioUser() {
   const auth = await getAuth();
   const session = await auth.api.getSession({ headers: requestHeaders });
 
-  return session?.user.emailVerified ? session.user : null;
+  return session?.user ?? null;
 }

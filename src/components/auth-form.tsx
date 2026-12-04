@@ -14,7 +14,6 @@ const actions: Record<AuthMode, string> = {
   "reset-password": "Save new password",
 };
 
-const verificationCallback = "/?auth=sign-in&verified=1";
 const subscribeToHydration = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
@@ -28,25 +27,22 @@ export function AuthForm({
 }) {
   const router = useRouter();
   const ready = useSyncExternalStore(subscribeToHydration, clientReady, serverReady);
-  const [email, setEmail] = useState("");
   const [visiblePassword, setVisiblePassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [canResend, setCanResend] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
 
     const data = new FormData(event.currentTarget);
-    const address = email.trim();
+    const address = String(data.get("email") ?? "").trim();
     const password = String(data.get("password") ?? "");
 
     setBusy(true);
     setError("");
     setNotice("");
-    setCanResend(false);
 
     try {
       if (mode === "sign-up") {
@@ -54,7 +50,6 @@ export function AuthForm({
           name: String(data.get("name") ?? "").trim(),
           email: address,
           password,
-          callbackURL: verificationCallback,
         });
 
         if (result.error) {
@@ -65,17 +60,10 @@ export function AuthForm({
           );
           return;
         }
+      }
 
-        setNotice("Check your inbox for a verification link. If you already have an account, sign in or reset your password.");
-        setCanResend(true);
-      } else if (mode === "sign-in") {
+      if (mode === "sign-up" || mode === "sign-in") {
         const result = await authClient.signIn.email({ email: address, password });
-
-        if (result.error?.code === "EMAIL_NOT_VERIFIED") {
-          setError("Verify your email before signing in.");
-          setCanResend(true);
-          return;
-        }
 
         if (result.error) {
           setError(
@@ -126,31 +114,6 @@ export function AuthForm({
     }
   }
 
-  async function resendVerification() {
-    if (busy || !email.trim()) return;
-
-    setBusy(true);
-    setError("");
-    setNotice("");
-
-    try {
-      const result = await authClient.sendVerificationEmail({
-        email: email.trim(),
-        callbackURL: verificationCallback,
-      });
-
-      if (result.error?.status === 429) {
-        setError("Too many requests. Try again later.");
-      } else {
-        setNotice("If this account needs verification, another link will arrive shortly.");
-      }
-    } catch {
-      setError("The request could not be completed. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   if (mode === "reset-password" && !resetToken) {
     return (
       <div className="account-links">
@@ -180,11 +143,6 @@ export function AuthForm({
             type="email"
             autoComplete="email"
             maxLength={254}
-            value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setCanResend(false);
-            }}
             required
           />
         </label>
@@ -223,17 +181,6 @@ export function AuthForm({
       <button className="button primary" type="submit" disabled={!ready || busy}>
         {busy ? "Please wait…" : actions[mode]}
       </button>
-
-      {canResend && (
-        <button
-          className="button"
-          type="button"
-          onClick={resendVerification}
-          disabled={!ready || busy}
-        >
-          Send verification email again
-        </button>
-      )}
     </form>
   );
 }
